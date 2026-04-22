@@ -35,7 +35,7 @@
                     <h5 class="modal-title">Input Point</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route ('points.store')}}" method="post">
+                <form action="{{ route('points.store') }}" method="post">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -69,7 +69,7 @@
                     <h5 class="modal-title">Input Polyline</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route ('polylines.store')}}" method="post">
+                <form action="{{ route('polylines.store') }}" method="post">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -103,7 +103,7 @@
                     <h5 class="modal-title">Input Polygon</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route ('polygons.store')}}" method="post">
+                <form action="{{ route('polygons.store') }}" method="post">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -187,7 +187,7 @@
                 //Show Modal Input Point
                 $('#modalInputPolyline').modal('show');
                 //  Modal dissmis reload page
-                $('#modalInputPolyline').on('hidden.bs.modal', function(){
+                $('#modalInputPolyline').on('hidden.bs.modal', function() {
                     location.reload();
                 });
 
@@ -197,10 +197,10 @@
                 //Show Modal Input Point
                 $('#modalInputPolygon').modal('show');
                 //  Modal dissmis reload page
-                $('#modalInputPolygon').on('hidden.bs.modal', function(){
+                $('#modalInputPolygon').on('hidden.bs.modal', function() {
                     location.reload();
                 });
-                
+
             } else if (type === 'marker') {
                 console.log("Create " + type);
                 //Set value geometry to geometry_point textarea
@@ -208,7 +208,7 @@
                 //Show Modal Input Point
                 $('#modalInputPoint').modal('show');
                 //  Modal dissmis reload page
-                $('#modalInputPoint').on('hidden.bs.modal', function(){
+                $('#modalInputPoint').on('hidden.bs.modal', function() {
                     location.reload();
                 });
 
@@ -234,5 +234,95 @@
         };
 
         L.control.layers(baseMaps).addTo(map);
+
+        //GeoJSON Points
+        var points = L.geoJSON(null, {
+            // Style
+
+
+            // onEachFeature
+            onEachFeature: function(feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat: " + feature.properties.created_at;
+                layer.on({
+                    click: function(e) {
+                        points.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+
+        $.getJSON("{{ route('geojson.points') }}",
+            function(data) {
+                points.addData(data);
+                map.addLayer(points);
+            });
+
+        //GeoJSON Polylines
+        var polylines = L.geoJSON(null, {
+            // Style
+
+            // onEachFeature
+            onEachFeature: function(feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat: " + feature.properties.created_at;
+                layer.on({
+                    click: function(e) {
+                        polylines.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+
+        $.getJSON("{{ route('geojson.polylines') }}",
+            function(data) {
+                polylines.addData(data);
+                map.addLayer(polylines);
+            });
+
+        //GeoJSON Polygons
+        var polygons = L.geoJSON(null, {
+            // Style
+
+            // onEachFeature
+            onEachFeature: function(feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat: " + feature.properties.created_at;
+                layer.on({
+                    click: function(e) {
+                        polygons.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+
+        $.getJSON("{{ route('geojson.polygons') }}",
+            function(data) {
+                polygons.addData(data);
+                map.addLayer(polygons);
+            });
+
+        // Control Layer
+        var baseMaps = {
+
+        };
+
+        var overlayMaps = {
+            "Points": points,
+            "Polylines": polylines,
+            "Polygons": polygons,
+        };
+
+        var controllayer = L.control.layers(baseMaps, overlayMaps);
+        controllayer.addTo(map);
     </script>
 @endsection
