@@ -39,21 +39,42 @@ class PointsController extends Controller
             [
                 'geometry_point' => 'required',
                 'name' => 'required|string|max:255',
-                'description' => 'required'
+                'description' => 'required',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048',
             ],
             [
-                'geometry_point.required'=>'Field geometry point harus diisi.',
-                'name.required'=>'Field nama harus diisi.',
-                'name.string'=>'Field nama harus berupa string.',
-                'name.max'=>'Field nama tidak boleh lebih dari 255 karakter.',
-                'description.required'=>'Field deskripsi harus diisi.'
+                'geometry_point.required' => 'Field geometry point harus diisi.',
+                'name.required' => 'Field nama harus diisi.',
+                'name.string' => 'Field nama harus berupa string.',
+                'name.max' => 'Field nama tidak boleh lebih dari 255 karakter.',
+                'description.required' => 'Field deskripsi harus diisi.',
+                'image.image' => 'Field image harus berupa file gambar.',
+                'image.mimes' => 'Field image harus berupa file dengan ekstensi jpeg, png, jpg, atau svg.',
+                'image.max' => 'Field image tidak boleh lebih dari 2 MB.',
             ]
         );
+
+        //Create directory for images if it doesn't exist
+        if (!is_dir('storage/images')) {
+            mkdir('./storage/images', 0777);
+        }
+
+        //Jika input dari image memiliki file, maka akan membuat variabel image untuk mewakili/menampung file image.
+        //Kemudian supaya nama dari image teratur dan tidak duplikat, maka nama image akan dibuat dengan format waktu saat ini ditambah dengan "_point" dan ekstensi dari file image yang diupload.
+
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $name_image = time() . "_point." . strtolower($image->getClientOriginalExtension()); //strtolower untuk memastikan ekstensi file image yang diupload menjadi huruf kecil, sehingga tidak terjadi duplikat nama file image yang disebabkan oleh perbedaan huruf besar dan kecil pada ekstensi file image agar namanya konsisten.
+            $image->move('storage/images', $name_image); //move untuk memindahkan file image yang diupload ke dalam folder storage/images dengan nama file image yang sudah dibuat pada variabel $name_image.
+        } else {
+            $name_image = null;
+        }
+
         $data = [
             'geom' => $request->geometry_point,
             'name' => $request->name,
             'description' => $request->description,
-
+            'image' => $name_image
         ];
         //Simpan data ke database
         if (!$this->points->create($data)) {
